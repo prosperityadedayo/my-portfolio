@@ -1,61 +1,48 @@
 import Link from "next/link";
-import { Github, Linkedin, Facebook } from "lucide-react";
-import { profile, nav } from "@/lib/data";
+import { projects } from "@/lib/projects";
+import { services } from "@/lib/services";
+import { site } from "@/lib/site";
 
 export function Footer() {
   return (
-    <footer className="border-t border-ink-600/10 py-12 dark:border-white/10">
-      <div className="container-page flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+    <footer>
+      <div className="wrap">
         <div>
-          <p className="font-display text-lg font-semibold">{profile.name}</p>
-          <p className="mt-1 max-w-xs text-sm text-ink-600 dark:text-paper/60">
-            {profile.tagline}
+          <h2>{site.name}</h2>
+          <p>Freelance full-stack developer in Abuja, Nigeria, working remotely.</p>
+          <p className="built">
+            This site is part of my work. <Link href="/work/site">See how it&apos;s built</Link>
           </p>
         </div>
-
-        <div className="flex flex-col gap-3 sm:items-end">
-          <nav className="flex gap-4 text-sm text-ink-600 dark:text-paper/60">
-            {nav.map((item) => (
-              <Link key={item.href} href={item.href} className="hover:text-signal-teal">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex gap-3">
-            <a
-              href={profile.social.github}
-              aria-label="GitHub"
-              target="_blank"
-              rel="noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-ink-600/10 text-ink-600 transition-colors hover:text-signal-teal dark:border-white/10 dark:text-paper/60"
-            >
-              <Github size={16} />
-            </a>
-            <a
-              href={profile.social.linkedin}
-              aria-label="LinkedIn"
-              target="_blank"
-              rel="noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-ink-600/10 text-ink-600 transition-colors hover:text-signal-teal dark:border-white/10 dark:text-paper/60"
-            >
-              <Linkedin size={16} />
-            </a>
-            <a
-              href={profile.social.facebook}
-              aria-label="Facebook"
-              target="_blank"
-              rel="noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-ink-600/10 text-ink-600 transition-colors hover:text-signal-teal dark:border-white/10 dark:text-paper/60"
-            >
-              <Facebook size={16} />
-            </a>
-          </div>
+        <div>
+          <h2>Work</h2>
+          <ul className="two">
+            {projects.map((p) => <li key={p.slug}><Link href={`/work/${p.slug}`}>{p.name}</Link></li>)}
+          </ul>
         </div>
-      </div>
-
-      <div className="container-page mt-10 flex flex-col gap-2 border-t border-ink-600/10 pt-6 text-xs text-ink-600/70 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:text-paper/40">
-        <p>© {new Date().getFullYear()} {profile.name}. All rights reserved.</p>
-        <p className="font-mono">Built with Next.js &amp; Tailwind CSS.</p>
+        <div>
+          <h2>Services</h2>
+          <ul>
+            {services.map((s) => <li key={s.id}><Link href={`/services/${s.slug}`}>{s.name}</Link></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2>Pages</h2>
+          <ul>
+            <li><Link href="/work">All work</Link></li>
+            <li><Link href="/services">All services</Link></li>
+            <li><Link href="/about">About</Link></li>
+            <li><Link href="/contact">Contact</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Elsewhere</h2>
+          <ul>
+            <li><a href={site.github}>GitHub</a></li>
+            <li><a href={site.linkedin}>LinkedIn</a></li>
+            <li><a href={`mailto:${site.email}`}>Email</a></li>
+          </ul>
+        </div>
       </div>
     </footer>
   );
