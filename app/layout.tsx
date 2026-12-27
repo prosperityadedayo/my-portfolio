@@ -1,100 +1,66 @@
-import type { Metadata } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
-import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Nav } from "@/components/nav";
-import { Footer } from "@/components/footer";
-import { ScrollProgress } from "@/components/scroll-progress";
-import { BackToTop } from "@/components/back-to-top";
-import { profile } from "@/lib/data";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
+import { Footer } from "@/components/footer";
+import { Header } from "@/components/header";
+import { JsonLd } from "@/components/json-ld";
+import { PhoneMenu } from "@/components/phone-menu";
+import { github } from "@/lib/github";
+import { projects } from "@/lib/projects";
+import { pageMetadata, siteGraph } from "@/lib/seo";
+import { site } from "@/lib/site";
+import "./globals.css";
 
-const display = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["500", "600", "700"],
+const hostGrotesk = localFont({
+  src: "../fonts/host-grotesk.woff2",
+  weight: "300 800",
+  variable: "--font",
+  display: "swap",
 });
 
-const body = Inter({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "500", "600"],
-});
-
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "500"],
+const home = pageMetadata({
+  title: `${site.name} | Freelance Full-Stack Developer`,
+  description: site.description,
+  path: "/",
+  image: "home",
+  absolute: true,
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://prosperity-adedayo.vercel.app"),
-
-  title: {
-    default: `${profile.name} | ${profile.role}`,
-    template: `%s | ${profile.name}`,
-  },
-
-  description: profile.summary,
-
-  keywords: [
-    "Prosperity Adedayo",
-    "full-stack developer",
-    "web developer Nigeria",
-    "Django developer",
-    "Flask developer",
-    "frontend developer",
-    "portfolio",
-  ],
-
-  authors: [{ name: profile.name }],
-
-  verification: {
-    google: "2dDKjjyAydJoqf2tPKuHZoOldJHjfg8sV_Cv0uE9OLk",
-  },
-
-  openGraph: {
-    title: `${profile.name} | ${profile.role}`,
-    description: profile.summary,
-    url: "https://prosperity-adedayo.vercel.app",
-    siteName: profile.name,
-    type: "website",
-    images: ["/images/og-cover.png"],
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: `${profile.name} | ${profile.role}`,
-    description: profile.summary,
-    images: ["/images/og-cover.png"],
-  },
-
-  icons: {
-    icon: "/favicon.ico",
-  },
+  description: home.description,
+  openGraph: home.openGraph,
+  twitter: home.twitter,
+  metadataBase: new URL(site.url),
+  title: { default: `${site.name} | Freelance Full-Stack Developer`, template: `%s | ${site.name}` },
+  applicationName: site.name,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  // Keep this. Google Search Console uses it, with public/google95daa1a541bbebdc.html, to know the site is yours.
+  verification: { google: "2dDKjjyAydJoqf2tPKuHZoOldJHjfg8sV_Cv0uE9OLk" },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = { colorScheme: "light", themeColor: "#ffffff" };
+
+/** Fourteen weeks from the busiest part of the year, for the GitHub card in the phone menu */
+const weeks = (github.days.match(/\d{7}/g) ?? [])
+  .map((week) => [...week].reduce((sum, day) => sum + Number(day), 0))
+  .slice(-40, -26);
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${display.variable} ${body.variable} ${mono.variable} font-body`}
-      >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem={false}
-        >
-          <ScrollProgress />
-          <Nav />
-          <main id="main">{children}</main>
-          <Footer />
-          <BackToTop />
-        </ThemeProvider>
+    <html lang="en" className={hostGrotesk.variable}>
+      <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <Header />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <Footer />
+        <PhoneMenu projects={projects.length} contributions={github.total} weeks={weeks} />
+        <JsonLd data={siteGraph} />
         <Analytics />
       </body>
     </html>

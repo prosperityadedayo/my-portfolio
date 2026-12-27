@@ -1,100 +1,91 @@
-import type { Metadata } from "next";
 import Image from "next/image";
-import { Award } from "lucide-react";
-import { SectionHeading } from "@/components/section-heading";
-import { Timeline } from "@/components/timeline";
-import { profile, stack, certifications } from "@/lib/data";
+import Link from "next/link";
+import { CallToAction } from "@/components/call-to-action";
+import { GithubSection } from "@/components/github-section";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbs, pageMetadata, profilePage } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: `Learn about ${profile.name}'s background, skills, and the tools she builds with.`,
-};
+export const metadata = pageMetadata({
+  title: "About the Full-Stack Developer",
+  description: "Meet Prosperity Adedayo, a full-stack developer in Abuja, Nigeria, working remotely. Creator of Remitovate and Scryptura, and engineer on OYAOH.",
+  path: "/about",
+  image: "about",
+});
 
-const grouped = stack.reduce<Record<string, typeof stack>>((acc, item) => {
-  acc[item.category] = acc[item.category] ? [...acc[item.category], item] : [item];
-  return acc;
-}, {});
+const facts = [
+  ["Experience", "Gain Infinity, since August 2025"],
+  ["Education", "BSc Computer Science, Bingham University, 2027"],
+  ["Front end", "TypeScript, React, Next.js, Tailwind CSS"],
+  ["Back end", "Python, Django, Flask, PostgreSQL, MySQL"],
+  ["Works", "Remotely, from Abuja, Nigeria (UTC+1)"],
+];
+
+const proof = [
+  { title: "Work that gets finished", text: "Remitovate is live, with accounts, customers, invoices, PDFs and reminders. You can sign up today.", href: "/work/remitovate", link: "See Remitovate" },
+  { title: "Money kept in view", text: "Remitovate shows what is paid, owed and late on one screen. EDMACK puts the order button beside the product.", href: "/work/edmack", link: "See EDMACK" },
+  { title: "Customer data kept safe", text: "In Remitovate, ownership is checked in the code and again inside the database.", href: "/work/remitovate", link: "See how" },
+  { title: "Someone your team can work with", text: "About a third of my GitHub activity in the last year was pull requests and code review.", href: "#github", link: "See the activity" },
+];
 
 export default function AboutPage() {
   return (
-    <div className="pb-24 pt-32 sm:pt-40">
-      <div className="container-page">
-        <div className="grid gap-14 lg:grid-cols-[1.1fr_0.7fr] lg:items-start">
-          <div>
-            <p className="label-mono mb-4">About</p>
-            <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-              Building software that runs the boring parts of a business well.
-            </h1>
-            <div className="mt-8 space-y-5 text-base leading-relaxed text-ink-600 dark:text-paper/65">
-              {profile.longBio.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
-          </div>
-
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-2xl border border-ink-600/10 bg-ink-700 dark:border-white/10">
-            <Image
-              src="/images/portrait.jpg"
-              alt={`Portrait of ${profile.name}`}
-              fill
-              sizes="(max-width: 1024px) 60vw, 320px"
-              className="object-cover object-top"
-            />
-          </div>
-        </div>
+    <>
+      <JsonLd data={profilePage} />
+      <JsonLd data={breadcrumbs([["About", "/about"]])} />
+      <div className="page wrap">
+        <h1>I build software that earns its keep.</h1>
       </div>
 
-      {/* Tech stack */}
-      <section className="mt-24">
-        <div className="container-page">
-          <SectionHeading eyebrow="Toolbox" title="Tech stack" />
-          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {Object.entries(grouped).map(([category, items]) => (
-              <div key={category}>
-                <p className="label-mono mb-3">{category}</p>
-                <div className="flex flex-wrap gap-2">
-                  {items.map((item) => (
-                    <span
-                      key={item.name}
-                      className="card-surface rounded-md px-3 py-1.5 text-sm font-medium"
-                    >
-                      {item.name}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
+      <section>
+        <div className="wrap bio">
+          <Image
+            src="/images/prosperity-adedayo.webp"
+            width={820}
+            height={1098}
+            alt="Prosperity Adedayo, smiling, in a navy suit and open white shirt"
+            priority
+            sizes="(max-width: 800px) 380px, 40vw"
+          />
+          <div>
+            <p>
+              Software should make a business money, or stop it losing money. That is how I decide
+              what to build, and what to leave out.
+            </p>
+            <p>
+              I&apos;m Prosperity Adedayo, a full-stack developer. I built Remitovate, an invoicing product,
+              from an empty folder to a live app: the design, the database and the code. I also
+              created Scryptura, where students share study materials. On OYAOH I
+              built across the front end and back end, alongside a senior backend engineer, a mobile
+              developer and a product designer. With Gain Infinity I build websites for companies.
+            </p>
+            <p>
+              I taught science and maths before I wrote software for a living. So you get decisions
+              explained in words your whole team can follow, and nobody is left guessing.
+            </p>
+            <dl className="facts">
+              {facts.map(([term, detail]) => <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}
+            </dl>
           </div>
         </div>
       </section>
 
-      {/* Experience timeline */}
-      <section className="mt-24">
-        <div className="container-page">
-          <SectionHeading eyebrow="Path so far" title="Experience" />
-          <div className="mt-10">
-            <Timeline />
-          </div>
-        </div>
-      </section>
-
-      {/* Certifications */}
-      <section className="mt-24">
-        <div className="container-page">
-          <SectionHeading eyebrow="Credentials" title="Certifications" />
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-            {certifications.map((cert) => (
-              <li
-                key={cert}
-                className="card-surface flex items-start gap-3 rounded-lg p-4 text-sm"
-              >
-                <Award size={16} className="mt-0.5 shrink-0 text-signal-teal" />
-                {cert}
+      <section>
+        <div className="wrap">
+          <h2 className="h2">What you get when you hire me</h2>
+          <ul className="proof">
+            {proof.map((item) => (
+              <li key={item.title}>
+                <b>{item.title}</b>
+                <p>{item.text}</p>
+                <Link href={item.href}>{item.link}</Link>
               </li>
             ))}
           </ul>
         </div>
       </section>
-    </div>
+
+      <GithubSection />
+      <CallToAction />
+    </>
   );
 }
